@@ -3,6 +3,11 @@ name: iPhone
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
 jobs:
   build:
     runs-on: macos-15
@@ -10,15 +15,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Create the Xcode project
-        run: brew install xcodegen && cd ios && xcodegen generate
+        run: mkdir -p logs shots && brew install xcodegen && cd ios && xcodegen generate
       - name: Pick a simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
           echo "UDID=$UDID" >> $GITHUB_ENV
       - name: Test the date logic
-        run: cd ios && xcodebuild test -project ShmiratHalashon.xcodeproj -scheme ShmiratHalashon -destination "id=$UDID" CODE_SIGNING_ALLOWED=NO | tail -40
+        run: cd ios && xcodebuild test -project ShmiratHalashon.xcodeproj -scheme ShmiratHalashon -destination "id=$UDID" CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../logs/test.txt | tail -40
       - name: Build the app
-        run: cd ios && xcodebuild build -project ShmiratHalashon.xcodeproj -scheme ShmiratHalashon -configuration Release -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -20
+        run: cd ios && xcodebuild build -project ShmiratHalashon.xcodeproj -scheme ShmiratHalashon -configuration Release -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../logs/build.txt | tail -20
       - name: Open it on a simulated iPhone and take pictures
         run: |
           xcrun simctl boot "$UDID" || true
@@ -27,9 +32,14 @@ jobs:
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl launch "$UDID" il.shmirat.halashon
           sleep 12
-          mkdir -p shots && xcrun simctl io "$UDID" screenshot shots/light.png
+          xcrun simctl io "$UDID" screenshot shots/light.png
           xcrun simctl ui "$UDID" appearance dark && sleep 4 && xcrun simctl io "$UDID" screenshot shots/dark.png
-      - uses: actions/upload-artifact@v4
-        with:
-          name: iphone-screens
-          path: shots
+      - name: Keep the results on the ci-results branch
+        if: always()
+        run: |
+          grep -hE "error:|warning:|Test Case|Executed|BUILD|\*\*" logs/*.txt > logs/summary.txt 2>/dev/null || true
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan ci-results
+          git rm -rfq --cached . >/dev/null
+          git add -f logs shots
+          git commit -qm "Results of $GITHUB_SHA" && git push -fq origin ci-results
