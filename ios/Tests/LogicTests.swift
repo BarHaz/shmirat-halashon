@@ -11,24 +11,18 @@ final class LogicTests: XCTestCase {
         Plan(index: index, last: last, hour: hour, minute: minute, skip: skip, count: 177, days: days)
     }
 
-    /// Yom Tov in Israel, checked against Apple's own Hebrew calendar for 2024 to 2100.
+    /// Yom Tov in Israel, checked against the ICU Hebrew calendar for 2024 to 2099.
     func testYomTovMatchesHebrewCalendar() {
-        var heb = Calendar(identifier: .hebrew)
-        heb.timeZone = days.cal.timeZone
         var d = date(2024, 1, 1)
         let end = date(2100, 1, 1)
         var found = 0
         while d < end {
-            let c = heb.dateComponents([.month, .day], from: d)
-            let nisan = 8, sivan = 10   // Apple numbers the months from Tishri, with month 6 only in a leap year
-            let expected = (c.month == 1 && [1, 2, 10, 15, 22].contains(c.day!))
-                || (c.month == nisan && (c.day == 15 || c.day == 21))
-                || (c.month == sivan && c.day == 6)
+            let expected = yomTovICU.contains(days.key(d))
             XCTAssertEqual(days.isYomTov(d), expected, "\(days.key(d))")
             if expected { found += 1 }
             d = days.addDays(d, 1)
         }
-        XCTAssertEqual(found, 76 * 8)
+        XCTAssertEqual(found, 608)
     }
 
     func testShabbatAndEve() {
