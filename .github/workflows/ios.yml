@@ -1,0 +1,35 @@
+# Builds and checks the iPhone app on GitHub's Mac machines. No Mac needed at home.
+name: iPhone
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the Xcode project
+        run: brew install xcodegen && cd ios && xcodegen generate
+      - name: Pick a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
+          echo "UDID=$UDID" >> $GITHUB_ENV
+      - name: Test the date logic
+        run: cd ios && xcodebuild test -project ShmiratHalashon.xcodeproj -scheme ShmiratHalashon -destination "id=$UDID" CODE_SIGNING_ALLOWED=NO | tail -40
+      - name: Build the app
+        run: cd ios && xcodebuild build -project ShmiratHalashon.xcodeproj -scheme ShmiratHalashon -configuration Release -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -20
+      - name: Open it on a simulated iPhone and take pictures
+        run: |
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find ios/build -name "ShmiratHalashon.app" -path "*iphonesimulator*" | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" il.shmirat.halashon
+          sleep 12
+          mkdir -p shots && xcrun simctl io "$UDID" screenshot shots/light.png
+          xcrun simctl ui "$UDID" appearance dark && sleep 4 && xcrun simctl io "$UDID" screenshot shots/dark.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone-screens
+          path: shots

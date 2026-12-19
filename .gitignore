@@ -1,0 +1,13 @@
+# Never upload the signing key or its password.
+signing/
+*.jks
+*.keystore
+password.txt
+# Built files
+build/
+*.apk
+*.aab
+*.idsig
+ios/build/
+ios/*.xcodeproj/
+node_modules/

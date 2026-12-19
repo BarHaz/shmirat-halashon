@@ -1,0 +1,2 @@
+package android.content; public class Intent { public static final String ACTION_BOOT_COMPLETED="boot"; public static final int FLAG_ACTIVITY_NEW_TASK=1,FLAG_ACTIVITY_CLEAR_TOP=2,FLAG_ACTIVITY_SINGLE_TOP=4; String a;
+ public Intent(){} public Intent(Context c,Class<?> k){} public Intent setAction(String a){this.a=a;return this;} public String getAction(){return a;} public Intent addFlags(int f){return this;} }
