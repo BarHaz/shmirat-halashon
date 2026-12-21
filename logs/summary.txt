@@ -1,0 +1,28 @@
+2026-12-21 08:15:16.868 appintentsmetadataprocessor[3913:16944] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+** BUILD SUCCEEDED **
+2026-12-21 08:13:30.884 appintentsmetadataprocessor[2574:10661] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-12-21 08:13:31.676 appintentsmetadataprocessor[2583:10686] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+Test Case '-[LogicTests.LogicTests testContinueFromKeepsTheChosenHalachaToday]' started.
+Test Case '-[LogicTests.LogicTests testContinueFromKeepsTheChosenHalachaToday]' passed (0.005 seconds).
+Test Case '-[LogicTests.LogicTests testDaysWhileClosedAreCounted]' started.
+Test Case '-[LogicTests.LogicTests testDaysWhileClosedAreCounted]' passed (0.001 seconds).
+Test Case '-[LogicTests.LogicTests testFinishDate]' started.
+Test Case '-[LogicTests.LogicTests testFinishDate]' passed (0.001 seconds).
+Test Case '-[LogicTests.LogicTests testFirstNotificationShowsCurrentThenOnePerDay]' started.
+Test Case '-[LogicTests.LogicTests testFirstNotificationShowsCurrentThenOnePerDay]' passed (0.001 seconds).
+Test Case '-[LogicTests.LogicTests testSaved]' started.
+Test Case '-[LogicTests.LogicTests testSaved]' passed (0.001 seconds).
+Test Case '-[LogicTests.LogicTests testShabbatAndEve]' started.
+Test Case '-[LogicTests.LogicTests testShabbatAndEve]' passed (0.000 seconds).
+Test Case '-[LogicTests.LogicTests testSixtyAheadSkipHolyDays]' started.
+Test Case '-[LogicTests.LogicTests testSixtyAheadSkipHolyDays]' passed (0.004 seconds).
+Test Case '-[LogicTests.LogicTests testStartedAfterTheTimeCountsToday]' started.
+Test Case '-[LogicTests.LogicTests testStartedAfterTheTimeCountsToday]' passed (0.553 seconds).
+Test Case '-[LogicTests.LogicTests testWrapsAtTheEnd]' started.
+Test Case '-[LogicTests.LogicTests testWrapsAtTheEnd]' passed (0.018 seconds).
+Test Case '-[LogicTests.LogicTests testYomTovMatchesHebrewCalendar]' started.
+Test Case '-[LogicTests.LogicTests testYomTovMatchesHebrewCalendar]' passed (4.225 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 4.809 (4.834) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 4.809 (4.834) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 4.809 (4.836) seconds
+** TEST SUCCEEDED **
